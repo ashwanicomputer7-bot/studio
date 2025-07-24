@@ -8,7 +8,7 @@ import { useRouter, notFound } from "next/navigation";
 export default function EditProductPage({ params }: { params: { id: string } }) {
   const { getProductById, updateProduct } = useProducts();
   const router = useRouter();
-  const { id } = params;
+  const id = params.id;
   const product = getProductById(id);
 
   if (!product) {
