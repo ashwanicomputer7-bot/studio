@@ -92,14 +92,14 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
     return (
-        <AuthProvider>
-            <ProductProvider>
-                <OrderProvider>
-                    <UserProvider>
+        <UserProvider>
+            <AuthProvider>
+                <ProductProvider>
+                    <OrderProvider>
                         <AdminAppLayout>{children}</AdminAppLayout>
-                    </UserProvider>
-                </OrderProvider>
-            </ProductProvider>
-        </AuthProvider>
+                    </OrderProvider>
+                </ProductProvider>
+            </AuthProvider>
+        </UserProvider>
     )
 }
