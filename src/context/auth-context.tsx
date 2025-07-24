@@ -16,7 +16,7 @@ import { createContext, useContext, useState, ReactNode, useCallback, useEffect 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
+  login: (name: string, password: string) => Promise<void>;
   logout: () => void;
   register: (name: string, email: string, password: string) => Promise<void>;
 }
@@ -71,7 +71,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
+  const login = useCallback(async (name: string, password: string) => {
+    const email = `${name.toLowerCase()}@shopwave.com`;
     const userCredential = await signInWithEmailAndPassword(auth, email, password);
     handleUserAuth(userCredential.user);
   }, [handleUserAuth]);
@@ -79,12 +80,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(async (name: string, email: string, password: string) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(userCredential.user, { displayName: name });
-    handleUserAuth(userCredential.user);
-  }, [handleUserAuth]);
+    // After registration, manually create user object and navigate
+    const isAdmin = userCredential.user.email?.toLowerCase() === 'ashwani@shopwave.com';
+    const displayName = userCredential.user.displayName || userCredential.user.email?.split('@')[0] || 'User';
+    const newUser: User = {
+      name: displayName,
+      email: userCredential.user.email!,
+      role: isAdmin ? 'admin' : 'user',
+    };
+    setUser(newUser);
+    if (isAdmin) {
+        router.push('/admin');
+    } else {
+        router.push('/');
+    }
+    setLoading(false);
+  }, [router]);
 
 
   const logout = useCallback(async () => {
     await signOut(auth);
+    setUser(null);
     router.push('/login');
   }, [router]);
 

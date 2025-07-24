@@ -27,9 +27,7 @@ export default function LoginPage() {
     if (name && password) {
       setLoading(true);
       try {
-        // We'll construct an email from the name to work with Firebase Auth
-        const email = `${name.toLowerCase()}@shopwave.com`;
-        await login(email, password);
+        await login(name, password);
       } catch (error: any) {
         toast({
           variant: "destructive",
