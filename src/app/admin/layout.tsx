@@ -1,4 +1,5 @@
 
+
 "use client";
 
 import { AuthProvider, useAuth } from "@/context/auth-context";
@@ -8,30 +9,26 @@ import { UserProvider } from "@/context/user-context";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Loader2, Package, ShoppingCart, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 function AdminAppLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const router = useRouter();
 
-  if (loading) {
+  useEffect(() => {
+    if (!loading && (!user || user.role !== 'admin')) {
+      router.replace('/admin/login');
+    }
+  }, [user, loading, router]);
+
+
+  if (loading || !user || user.role !== 'admin') {
     return (
       <div className="flex h-screen items-center justify-center bg-muted">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
       </div>
     );
-  }
-
-  if (!user || user.role !== "admin") {
-    // This should be handled by the AuthProvider redirect, but as a fallback
-    return (
-        <div className="flex h-screen items-center justify-center bg-muted">
-            <div className="text-center">
-                <p className="text-lg mb-4">Access Denied. You must be an admin to view this page.</p>
-                <Button asChild>
-                    <Link href="/admin/login">Go to Admin Login</Link>
-                </Button>
-            </div>
-        </div>
-    )
   }
 
   return (
