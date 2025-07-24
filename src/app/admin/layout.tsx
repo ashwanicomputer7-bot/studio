@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -14,18 +14,19 @@ export default function AdminLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
     if (!loading) {
-      if (!user) {
-        router.replace("/admin/login");
-      } else if (user.role !== "admin") {
-        router.replace("/");
+      if (!user || user.role !== "admin") {
+        router.replace(user ? "/" : "/admin/login");
+      } else {
+        setIsChecking(false);
       }
     }
   }, [user, loading, router]);
 
-  if (loading || !user || user.role !== "admin") {
+  if (isChecking || loading) {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
