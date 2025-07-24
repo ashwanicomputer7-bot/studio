@@ -21,3 +21,19 @@ export type User = {
   email: string;
   role: 'user' | 'admin';
 };
+
+export type ShippingInfo = {
+  name: string;
+  email: string;
+  address: string;
+  city: string;
+  zip: string;
+}
+
+export type Order = {
+  id: string;
+  customer: ShippingInfo;
+  items: CartItem[];
+  total: number;
+  date: Date;
+}

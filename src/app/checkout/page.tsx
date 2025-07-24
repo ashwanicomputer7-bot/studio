@@ -2,9 +2,9 @@
 
 import { useCart } from "@/context/cart-context";
 import { useAuth } from "@/context/auth-context";
+import { useOrders } from "@/context/order-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter, CardDescription } from "@/components/ui/card";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -26,6 +26,7 @@ const checkoutSchema = z.object({
 export default function CheckoutPage() {
   const { cartItems, cartTotal, clearCart } = useCart();
   const { user } = useAuth();
+  const { addOrder } = useOrders();
   const router = useRouter();
 
   const form = useForm<z.infer<typeof checkoutSchema>>({
@@ -46,7 +47,13 @@ export default function CheckoutPage() {
   }, [cartItems, router]);
 
   const onSubmit = (values: z.infer<typeof checkoutSchema>) => {
-    console.log("Checkout data:", values);
+    addOrder({
+      id: Date.now().toString(),
+      customer: values,
+      items: cartItems,
+      total: cartTotal,
+      date: new Date(),
+    })
     toast({
       title: "Order Placed!",
       description: "Thank you for your purchase.",

@@ -4,6 +4,8 @@ import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 export default function AdminLayout({
   children,
@@ -31,5 +33,19 @@ export default function AdminLayout({
     );
   }
 
-  return <div>{children}</div>;
+  return (
+    <div>
+      <div className="container mx-auto px-4 py-4">
+        <nav className="flex gap-4 border-b pb-4">
+          <Button asChild variant="ghost">
+            <Link href="/admin">Dashboard</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link href="/admin/orders">Orders</Link>
+          </Button>
+        </nav>
+      </div>
+      <div className="mt-4">{children}</div>
+    </div>
+  );
 }
