@@ -8,14 +8,15 @@ import { useRouter, notFound } from "next/navigation";
 export default function EditProductPage({ params }: { params: { id: string } }) {
   const { getProductById, updateProduct } = useProducts();
   const router = useRouter();
-  const product = getProductById(params.id);
+  const { id } = params;
+  const product = getProductById(id);
 
   if (!product) {
     notFound();
   }
 
   const handleUpdateProduct = (data: Omit<Product, 'id'>) => {
-    updateProduct({ ...data, id: params.id });
+    updateProduct({ ...data, id: id });
     router.push("/admin");
   };
 
