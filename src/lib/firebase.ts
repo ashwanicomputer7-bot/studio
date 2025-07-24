@@ -7,12 +7,13 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "TODO: Add your API key",
-  authDomain: "TODO: Add your auth domain",
-  projectId: "TODO: Add your project ID",
-  storageBucket: "TODO: Add your storage bucket",
-  messagingSenderId: "TODO: Add your messaging sender ID",
-  appId: "TODO: Add your app ID"
+  "projectId": "ashwani-shop",
+  "appId": "1:736618031943:web:ecb510bdd1a08696003a62",
+  "storageBucket": "ashwani-shop.firebasestorage.app",
+  "apiKey": "AIzaSyC4ZbqR9VgjoKEmrZmTjwKGTImdx3ttDi8",
+  "authDomain": "ashwani-shop.firebaseapp.com",
+  "measurementId": "",
+  "messagingSenderId": "736618031943"
 };
 
 // Initialize Firebase
