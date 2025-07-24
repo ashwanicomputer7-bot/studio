@@ -30,7 +30,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const handleUserAuth = useCallback((firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
-        const isAdmin = firebaseUser.email?.toLowerCase() === 'admin@shopwave.com';
+        const isAdmin = firebaseUser.email?.toLowerCase() === 'ashwani@shopwave.com';
         const displayName = firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User';
         
         const currentUser: User = {
@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
         if (firebaseUser) {
-            const isAdmin = firebaseUser.email?.toLowerCase() === 'admin@shopwave.com';
+            const isAdmin = firebaseUser.email?.toLowerCase() === 'ashwani@shopwave.com';
             const displayName = firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User';
 
             const currentUser: User = {

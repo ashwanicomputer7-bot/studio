@@ -18,31 +18,34 @@ import { toast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
   const { login } = useAuth();
-  const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email && password) {
+    if (name && password) {
       setLoading(true);
       try {
+        // We'll construct an email from the name to work with Firebase Auth
+        const email = `${name.toLowerCase()}@shopwave.com`;
         await login(email, password);
       } catch (error: any) {
         toast({
           variant: "destructive",
           title: "Login Failed",
-          description: error.message || "Please check your credentials and try again.",
+          description: "Please check your credentials and try again.",
         });
         setLoading(false);
       }
     }
   };
-
-  const handleDemoLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword('password123'); // dummy password
+  
+  const handleDemoLogin = (demoName: string, demoPass: string) => {
+    setName(demoName);
+    setPassword(demoPass);
   }
+
 
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-8rem)] py-12 px-4">
@@ -55,8 +58,8 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit}>
             <div className="grid w-full items-center gap-4">
               <div className="flex flex-col space-y-1.5">
-                <Label htmlFor="email">Email</Label>
-                <Input id="email" type="email" placeholder="user@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" type="text" placeholder="e.g. ashwani" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div className="flex flex-col space-y-1.5">
                 <Label htmlFor="password">Password</Label>
@@ -68,7 +71,7 @@ export default function LoginPage() {
             </Button>
           </form>
           <div className="mt-4 text-center text-sm text-muted-foreground">
-            Hint: Use <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('user@shopwave.com')}>user@shopwave.com</Button> or <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('admin@shopwave.com')}>admin@shopwave.com</Button> with any password.
+            Hint: Use <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('user', 'password123')}>user</Button> or <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('ashwani', 'fdsguyewrt865@SSA3f')}>ashwani</Button> with the provided passwords.
           </div>
         </CardContent>
         <CardFooter className="flex justify-center">
