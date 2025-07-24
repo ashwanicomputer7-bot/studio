@@ -18,10 +18,8 @@ export default function AdminLayout({
   useEffect(() => {
     if (!loading) {
       if (!user) {
-        // Not logged in, redirect
-        router.push("/login");
+        router.push("/admin/login");
       } else if (user.role !== "admin") {
-        // Logged in but not an admin, redirect
         router.push("/");
       }
     }

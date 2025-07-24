@@ -16,7 +16,7 @@ import { createContext, useContext, useState, ReactNode, useCallback, useEffect 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (name: string, password: string) => Promise<void>;
+  login: (name: string, password: string, isAdminLogin: boolean) => Promise<void>;
   logout: () => void;
   register: (name: string, email: string, password: string) => Promise<void>;
 }
@@ -28,7 +28,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const handleUserAuth = useCallback((firebaseUser: FirebaseUser | null) => {
+  const handleUserAuth = useCallback((firebaseUser: FirebaseUser | null, isAdminAuth: boolean) => {
       if (firebaseUser) {
         const isAdmin = firebaseUser.email?.toLowerCase() === 'ashwani@shopwave.com';
         const displayName = firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User';
@@ -71,29 +71,43 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => unsubscribe();
   }, []);
 
-  const login = useCallback(async (name: string, password: string) => {
+  const login = useCallback(async (name: string, password: string, isAdminLogin: boolean) => {
     const email = `${name.toLowerCase()}@shopwave.com`;
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    handleUserAuth(userCredential.user);
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      handleUserAuth(userCredential.user, isAdminLogin);
+    } catch (error: any) {
+      if (isAdminLogin && name === 'ashwani' && error.code === 'auth/user-not-found') {
+        // If admin login fails and admin user doesn't exist, create it.
+        const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(userCredential.user, { displayName: name });
+        handleUserAuth(userCredential.user, true);
+      } else {
+        // For regular users or other errors, re-throw the error.
+        throw error;
+      }
+    }
   }, [handleUserAuth]);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
-    // We'll use the provided email for registration, but also support name-based creation.
-    // For consistency with login, we can create a standardized email from the name if no proper email is given.
     const registrationEmail = email || `${name.toLowerCase()}@shopwave.com`;
     const userCredential = await createUserWithEmailAndPassword(auth, registrationEmail, password);
     await updateProfile(userCredential.user, { displayName: name });
     
-    // After registration, manually create user object and navigate
-    handleUserAuth(userCredential.user);
+    handleUserAuth(userCredential.user, false);
   }, [handleUserAuth]);
 
 
   const logout = useCallback(async () => {
+    const isAdmin = user?.role === 'admin';
     await signOut(auth);
     setUser(null);
-    router.push('/login');
-  }, [router]);
+    if(isAdmin) {
+      router.push('/admin/login');
+    } else {
+      router.push('/login');
+    }
+  }, [router, user]);
 
   return (
     <AuthContext.Provider value={{ user, loading, login, logout, register }}>

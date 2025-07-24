@@ -15,43 +15,32 @@ import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
-  const { login, register } = useAuth(); // Add register
+  const { login } = useAuth();
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (name && password) {
       setLoading(true);
       try {
-        await login(name, password);
+        await login(name, password, false);
       } catch (error: any) {
-        // If login fails, try to register the admin user for the first time
-        if (name === 'ashwani' && error.code === 'auth/user-not-found') {
-          try {
-            await register(name, `${name.toLowerCase()}@shopwave.com`, password);
-          } catch (registerError: any) {
-            toast({
-              variant: "destructive",
-              title: "Admin Registration Failed",
-              description: registerError.message || "Could not create admin account.",
-            });
-          }
-        } else {
-          toast({
-            variant: "destructive",
-            title: "Login Failed",
-            description: "Please check your credentials and try again.",
-          });
-        }
+        toast({
+          variant: "destructive",
+          title: "Login Failed",
+          description: "Please check your credentials and try again.",
+        });
         setLoading(false);
       }
     }
   };
-  
+
   const handleDemoLogin = (demoName: string, demoPass: string) => {
     setName(demoName);
     setPassword(demoPass);
@@ -70,7 +59,7 @@ export default function LoginPage() {
             <div className="grid w-full items-center gap-4">
               <div className="flex flex-col space-y-1.5">
                 <Label htmlFor="name">Name</Label>
-                <Input id="name" type="text" placeholder="e.g. ashwani" value={name} onChange={(e) => setName(e.target.value)} required />
+                <Input id="name" type="text" placeholder="e.g. user" value={name} onChange={(e) => setName(e.target.value)} required />
               </div>
               <div className="flex flex-col space-y-1.5">
                 <Label htmlFor="password">Password</Label>
@@ -82,14 +71,20 @@ export default function LoginPage() {
             </Button>
           </form>
           <div className="mt-4 text-center text-sm text-muted-foreground">
-            Hint: Use <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('ashwani', 'fdsguyewrt865@SSA3f')}>ashwani</Button> or <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('user', 'password123')}>user</Button> with the provided passwords.
+            Hint: Use <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('user', 'password123')}>user</Button> with the provided password.
           </div>
         </CardContent>
-        <CardFooter className="flex justify-center">
+        <CardFooter className="flex-col gap-4">
           <p className="text-sm text-muted-foreground">
             Don't have an account?{" "}
             <Link href="/register" className="text-primary hover:underline">
               Register
+            </Link>
+          </p>
+           <p className="text-sm text-muted-foreground">
+            Are you an admin?{" "}
+            <Link href="/admin/login" className="text-primary hover:underline">
+              Login here
             </Link>
           </p>
         </CardFooter>
