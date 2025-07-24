@@ -18,7 +18,7 @@ import { toast } from "@/hooks/use-toast";
 export default function AdminLoginPage() {
   const { login } = useAuth();
   const [name, setName] = useState('ashwani');
-  const [password, setPassword] = useState('fdsguyewrt865@SSA3f');
+  const [password, setPassword] = useState('bdb73534@HSIWPCBWRJ');
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
