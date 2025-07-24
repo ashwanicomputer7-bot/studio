@@ -14,19 +14,16 @@ export default function AdminLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
-  const [isChecking, setIsChecking] = useState(true);
 
   useEffect(() => {
     if (!loading) {
       if (!user || user.role !== "admin") {
-        router.replace(user ? "/" : "/admin/login");
-      } else {
-        setIsChecking(false);
+        router.replace("/admin/login");
       }
     }
   }, [user, loading, router]);
 
-  if (isChecking || loading) {
+  if (loading || !user || user.role !== "admin") {
     return (
       <div className="flex h-screen items-center justify-center">
         <Loader2 className="h-16 w-16 animate-spin text-primary" />
