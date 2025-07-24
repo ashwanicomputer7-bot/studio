@@ -28,49 +28,59 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
+  const handleUserAuth = useCallback((firebaseUser: FirebaseUser | null) => {
       if (firebaseUser) {
         const isAdmin = firebaseUser.email?.toLowerCase() === 'admin@shopwave.com';
         const displayName = firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User';
-
+        
         const currentUser: User = {
           name: displayName,
           email: firebaseUser.email!,
           role: isAdmin ? 'admin' : 'user',
         };
         setUser(currentUser);
+        if (isAdmin) {
+            router.push('/admin');
+        } else {
+            router.push('/');
+        }
       } else {
         setUser(null);
       }
       setLoading(false);
+  },[router]);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+        if (firebaseUser) {
+            const isAdmin = firebaseUser.email?.toLowerCase() === 'admin@shopwave.com';
+            const displayName = firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User';
+
+            const currentUser: User = {
+            name: displayName,
+            email: firebaseUser.email!,
+            role: isAdmin ? 'admin' : 'user',
+            };
+            setUser(currentUser);
+        } else {
+            setUser(null);
+        }
+        setLoading(false);
     });
 
     return () => unsubscribe();
   }, []);
 
   const login = useCallback(async (email: string, password: string) => {
-    await signInWithEmailAndPassword(auth, email, password);
-    const isAdmin = email.toLowerCase() === 'admin@shopwave.com';
-    if (isAdmin) {
-      router.push('/admin');
-    } else {
-      router.push('/');
-    }
-  }, [router]);
+    const userCredential = await signInWithEmailAndPassword(auth, email, password);
+    handleUserAuth(userCredential.user);
+  }, [handleUserAuth]);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
     const userCredential = await createUserWithEmailAndPassword(auth, email, password);
     await updateProfile(userCredential.user, { displayName: name });
-    
-    const loggedInUser: User = {
-      name: name,
-      email: email,
-      role: 'user',
-    };
-    setUser(loggedInUser);
-    router.push('/');
-  }, [router]);
+    handleUserAuth(userCredential.user);
+  }, [handleUserAuth]);
 
 
   const logout = useCallback(async () => {
