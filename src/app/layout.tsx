@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Poppins, PT_Sans } from "next/font/google";
 import "./globals.css";
-import { AppProviders } from "@/components/providers";
-import Header from "@/components/header";
 import { Toaster } from "@/components/ui/toaster";
 
 const poppins = Poppins({
@@ -34,13 +32,8 @@ export default function RootLayout({
       <body
         className={`${poppins.variable} ${ptSans.variable} font-body antialiased`}
       >
-        <AppProviders>
-          <div className="relative flex min-h-screen flex-col">
-            <Header />
-            <main className="flex-1">{children}</main>
-          </div>
-          <Toaster />
-        </AppProviders>
+        {children}
+        <Toaster />
       </body>
     </html>
   );
