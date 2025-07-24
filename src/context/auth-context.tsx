@@ -1,30 +1,57 @@
 "use client";
 
 import type { User } from "@/lib/types";
+import { auth } from "@/lib/firebase";
+import { 
+  onAuthStateChanged, 
+  signInWithEmailAndPassword, 
+  signOut,
+  User as FirebaseUser,
+  createUserWithEmailAndPassword,
+  updateProfile,
+} from "firebase/auth";
 import { useRouter } from "next/navigation";
-import { createContext, useContext, useState, ReactNode, useCallback } from "react";
+import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from "react";
 
 interface AuthContextType {
   user: User | null;
-  login: (email: string) => void;
+  loading: boolean;
+  login: (email: string, password: string) => Promise<void>;
   logout: () => void;
+  register: (name: string, email: string, password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
   const router = useRouter();
 
-  const login = useCallback((email: string) => {
-    // Simulate authentication
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser: FirebaseUser | null) => {
+      if (firebaseUser) {
+        const isAdmin = firebaseUser.email?.toLowerCase() === 'admin@shopwave.com';
+        const displayName = firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User';
+
+        const currentUser: User = {
+          name: displayName,
+          email: firebaseUser.email!,
+          role: isAdmin ? 'admin' : 'user',
+        };
+        setUser(currentUser);
+      } else {
+        setUser(null);
+      }
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
+
+  const login = useCallback(async (email: string, password: string) => {
+    await signInWithEmailAndPassword(auth, email, password);
     const isAdmin = email.toLowerCase() === 'admin@shopwave.com';
-    const loggedInUser: User = {
-      name: isAdmin ? 'Admin' : email.split('@')[0],
-      email,
-      role: isAdmin ? 'admin' : 'user',
-    };
-    setUser(loggedInUser);
     if (isAdmin) {
       router.push('/admin');
     } else {
@@ -32,13 +59,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [router]);
 
-  const logout = useCallback(() => {
-    setUser(null);
+  const register = useCallback(async (name: string, email: string, password: string) => {
+    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    await updateProfile(userCredential.user, { displayName: name });
+    
+    const loggedInUser: User = {
+      name: name,
+      email: email,
+      role: 'user',
+    };
+    setUser(loggedInUser);
+    router.push('/');
+  }, [router]);
+
+
+  const logout = useCallback(async () => {
+    await signOut(auth);
     router.push('/login');
   }, [router]);
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   );

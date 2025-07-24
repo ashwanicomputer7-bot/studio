@@ -14,17 +14,29 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Link from "next/link";
 import { useState } from "react";
+import { toast } from "@/hooks/use-toast";
 
 export default function RegisterPage() {
-  const { login } = useAuth();
+  const { register } = useAuth();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Simulate registration and login
-    if (email) {
-      login(email);
+    if (name && email && password) {
+      setLoading(true);
+      try {
+        await register(name, email, password);
+      } catch (error: any) {
+        toast({
+          variant: "destructive",
+          title: "Registration Failed",
+          description: error.message || "Please try again.",
+        });
+        setLoading(false);
+      }
     }
   };
 
@@ -39,6 +51,10 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit}>
             <div className="grid w-full items-center gap-4">
               <div className="flex flex-col space-y-1.5">
+                <Label htmlFor="name">Name</Label>
+                <Input id="name" type="text" placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} required />
+              </div>
+              <div className="flex flex-col space-y-1.5">
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} required />
               </div>
@@ -47,7 +63,9 @@ export default function RegisterPage() {
                 <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} required />
               </div>
             </div>
-            <Button className="w-full mt-6" type="submit">Register</Button>
+            <Button className="w-full mt-6" type="submit" disabled={loading}>
+              {loading ? 'Registering...' : 'Register'}
+            </Button>
           </form>
         </CardContent>
         <CardFooter className="flex justify-center">
