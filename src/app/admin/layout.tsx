@@ -1,5 +1,3 @@
-
-
 "use client";
 
 import { AuthProvider, useAuth } from "@/context/auth-context";
@@ -17,12 +15,15 @@ function AdminAppLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
   useEffect(() => {
+    // If loading is finished and there's no user or the user is not an admin,
+    // redirect to the admin login page.
     if (!loading && (!user || user.role !== 'admin')) {
       router.replace('/admin/login');
     }
   }, [user, loading, router]);
 
-
+  // While loading, or if the user is not a logged-in admin, show a loader.
+  // The useEffect above will handle the redirection.
   if (loading || !user || user.role !== 'admin') {
     return (
       <div className="flex h-screen items-center justify-center bg-muted">
@@ -30,7 +31,8 @@ function AdminAppLayout({ children }: { children: React.ReactNode }) {
       </div>
     );
   }
-
+  
+  // If the user is a logged-in admin, show the admin panel.
   return (
     <div className="grid min-h-screen w-full md:grid-cols-[220px_1fr] lg:grid-cols-[280px_1fr]">
       <div className="hidden border-r bg-muted/40 md:block">
@@ -70,9 +72,7 @@ function AdminAppLayout({ children }: { children: React.ReactNode }) {
       </div>
       <div className="flex flex-col">
         <header className="flex h-14 items-center gap-4 border-b bg-muted/40 px-4 lg:h-[60px] lg:px-6">
-            {/* Can add mobile nav toggle here later */}
             <div className="w-full flex-1">
-                {/* Can add a search bar here later */}
             </div>
             <p className="text-sm text-muted-foreground">Welcome, {user.name}</p>
         </header>
@@ -89,14 +89,14 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
     return (
-        <UserProvider>
-            <AuthProvider>
-                <ProductProvider>
-                    <OrderProvider>
-                        <AdminAppLayout>{children}</AdminAppLayout>
-                    </OrderProvider>
-                </ProductProvider>
-            </AuthProvider>
-        </UserProvider>
+      <UserProvider>
+        <AuthProvider>
+            <ProductProvider>
+                <OrderProvider>
+                    <AdminAppLayout>{children}</AdminAppLayout>
+                </OrderProvider>
+            </ProductProvider>
+        </AuthProvider>
+      </UserProvider>
     )
 }
