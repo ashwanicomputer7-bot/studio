@@ -2,7 +2,7 @@
 
 import { useAuth } from "@/context/auth-context";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -16,10 +16,8 @@ export default function AdminLayout({
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading) {
-      if (!user || user.role !== "admin") {
-        router.replace("/admin/login");
-      }
+    if (!loading && (!user || user.role !== "admin")) {
+      router.replace("/admin/login");
     }
   }, [user, loading, router]);
 
