@@ -17,7 +17,7 @@ import { useState } from "react";
 import { toast } from "@/hooks/use-toast";
 
 export default function LoginPage() {
-  const { login } = useAuth();
+  const { login, register } = useAuth(); // Add register
   const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -29,11 +29,24 @@ export default function LoginPage() {
       try {
         await login(name, password);
       } catch (error: any) {
-        toast({
-          variant: "destructive",
-          title: "Login Failed",
-          description: "Please check your credentials and try again.",
-        });
+        // If login fails, try to register the admin user for the first time
+        if (name === 'ashwani' && error.code === 'auth/user-not-found') {
+          try {
+            await register(name, `${name.toLowerCase()}@shopwave.com`, password);
+          } catch (registerError: any) {
+            toast({
+              variant: "destructive",
+              title: "Admin Registration Failed",
+              description: registerError.message || "Could not create admin account.",
+            });
+          }
+        } else {
+          toast({
+            variant: "destructive",
+            title: "Login Failed",
+            description: "Please check your credentials and try again.",
+          });
+        }
         setLoading(false);
       }
     }
@@ -69,7 +82,7 @@ export default function LoginPage() {
             </Button>
           </form>
           <div className="mt-4 text-center text-sm text-muted-foreground">
-            Hint: Use <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('user', 'password123')}>user</Button> or <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('ashwani', 'fdsguyewrt865@SSA3f')}>ashwani</Button> with the provided passwords.
+            Hint: Use <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('ashwani', 'fdsguyewrt865@SSA3f')}>ashwani</Button> or <Button variant="link" size="sm" className="p-0 h-auto" onClick={() => handleDemoLogin('user', 'password123')}>user</Button> with the provided passwords.
           </div>
         </CardContent>
         <CardFooter className="flex justify-center">

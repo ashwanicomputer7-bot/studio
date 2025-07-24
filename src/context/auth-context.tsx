@@ -78,24 +78,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [handleUserAuth]);
 
   const register = useCallback(async (name: string, email: string, password: string) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+    // We'll use the provided email for registration, but also support name-based creation.
+    // For consistency with login, we can create a standardized email from the name if no proper email is given.
+    const registrationEmail = email || `${name.toLowerCase()}@shopwave.com`;
+    const userCredential = await createUserWithEmailAndPassword(auth, registrationEmail, password);
     await updateProfile(userCredential.user, { displayName: name });
+    
     // After registration, manually create user object and navigate
-    const isAdmin = userCredential.user.email?.toLowerCase() === 'ashwani@shopwave.com';
-    const displayName = userCredential.user.displayName || userCredential.user.email?.split('@')[0] || 'User';
-    const newUser: User = {
-      name: displayName,
-      email: userCredential.user.email!,
-      role: isAdmin ? 'admin' : 'user',
-    };
-    setUser(newUser);
-    if (isAdmin) {
-        router.push('/admin');
-    } else {
-        router.push('/');
-    }
-    setLoading(false);
-  }, [router]);
+    handleUserAuth(userCredential.user);
+  }, [handleUserAuth]);
 
 
   const logout = useCallback(async () => {
