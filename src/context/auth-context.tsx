@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { User } from "@/lib/types";
@@ -12,6 +13,7 @@ import {
 } from "firebase/auth";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useState, ReactNode, useCallback, useEffect } from "react";
+import { useUsers } from "./user-context";
 
 interface AuthContextType {
   user: User | null;
@@ -27,8 +29,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const router = useRouter();
+  const { addUser } = useUsers();
 
-  const handleUserAuth = useCallback((firebaseUser: FirebaseUser | null, isAdminAuth: boolean) => {
+  const handleUserAuth = useCallback((firebaseUser: FirebaseUser | null, justRegistered = false) => {
       if (firebaseUser) {
         const isAdmin = firebaseUser.email?.toLowerCase() === 'ashwani@shopwave.com';
         const displayName = firebaseUser.displayName || firebaseUser.email?.split('@')[0] || 'User';
@@ -38,6 +41,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: firebaseUser.email!,
           role: isAdmin ? 'admin' : 'user',
         };
+
+        if (justRegistered) {
+          addUser(currentUser);
+        }
+
         setUser(currentUser);
         if (isAdmin) {
             router.push('/admin');
@@ -48,7 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(null);
       }
       setLoading(false);
-  },[router]);
+  },[router, addUser]);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -75,15 +83,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const email = `${name.toLowerCase()}@shopwave.com`;
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
-      handleUserAuth(userCredential.user, isAdminLogin);
+      handleUserAuth(userCredential.user, false);
     } catch (error: any) {
       if (isAdminLogin && name === 'ashwani' && error.code === 'auth/user-not-found') {
         // If admin login fails and admin user doesn't exist, create it.
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
         await updateProfile(userCredential.user, { displayName: name });
         handleUserAuth(userCredential.user, true);
+      } else if (error.code === 'auth/user-not-found' && !isAdminLogin) {
+         throw new Error("User does not exist. Please register first.");
       } else {
-        // For regular users or other errors, re-throw the error.
         throw error;
       }
     }
@@ -91,10 +100,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(async (name: string, email: string, password: string) => {
     const registrationEmail = email || `${name.toLowerCase()}@shopwave.com`;
-    const userCredential = await createUserWithEmailAndPassword(auth, registrationEmail, password);
-    await updateProfile(userCredential.user, { displayName: name });
-    
-    handleUserAuth(userCredential.user, false);
+    try {
+        const userCredential = await createUserWithEmailAndPassword(auth, registrationEmail, password);
+        await updateProfile(userCredential.user, { displayName: name });
+        handleUserAuth(userCredential.user, true);
+    } catch (error: any) {
+        if (error.code === 'auth/email-already-in-use') {
+            throw new Error("An account with this email already exists. Please login.");
+        }
+        throw error;
+    }
   }, [handleUserAuth]);
 
 
@@ -109,8 +124,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [router, user]);
 
+  const authContextValue = {
+    user,
+    loading,
+    login,
+    logout,
+    register
+  };
+  
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout, register }}>
+    <AuthContext.Provider value={authContextValue}>
       {children}
     </AuthContext.Provider>
   );
